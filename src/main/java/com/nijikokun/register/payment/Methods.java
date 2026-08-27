@@ -4,7 +4,7 @@ import java.util.HashSet;
 import java.util.Set;
 
 import com.nijikokun.register.payment.methods.EE17;
-import com.nijikokun.register.payment.methods.ZCoreEco;
+import com.nijikokun.register.payment.methods.ZCoreEconomy;
 import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.PluginManager;
 
@@ -65,7 +65,7 @@ public class Methods {
      * @see #Methods(java.lang.String)
      */
     private void _init() {
-        addMethod("ZCore", new ZCoreEco());
+        addMethod("ZCore", new ZCoreEconomy());
         addMethod("Essentials", new EE17());
     }
 
