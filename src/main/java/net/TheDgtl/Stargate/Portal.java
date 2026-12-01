@@ -5,6 +5,7 @@ import java.io.File;
 import java.io.FileWriter;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.Iterator;
 import java.util.Scanner;
 import java.util.logging.Level;
@@ -890,6 +891,76 @@ public class Portal {
 		saveAllGates(portal.getWorld());
 
 		return portal;
+	}
+
+	/**
+	 * @return whether the given player owns a gate, optionally only in the given network
+	 */
+	public static boolean ownsGate(String owner, String network) {
+		for (Portal portal : allPortals) {
+			if (portal.owner.equalsIgnoreCase(owner) && (network == null || portal.network.equalsIgnoreCase(network))) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	public static boolean networkExists(String network) {
+		ArrayList<String> portals = allPortalsNet.get(network.toLowerCase());
+		return portals != null && !portals.isEmpty();
+	}
+
+	/**
+	 * Changes the owner of all gates owned by {@code oldOwner} to {@code newOwner}.
+	 *
+	 * @return the worlds of the changed gates
+	 */
+	public static HashSet<World> renameOwner(String oldOwner, String newOwner) {
+		HashSet<World> worlds = new HashSet<World>();
+		for (Portal portal : allPortals) {
+			if (portal.owner.equalsIgnoreCase(oldOwner) && !portal.owner.equals(newOwner)) {
+				portal.owner = newOwner;
+				worlds.add(portal.world);
+			}
+		}
+		return worlds;
+	}
+
+	/**
+	 * Renames a network and redraws the signs of its gates. The caller must
+	 * make sure that {@code newNetwork} is not in use, unless it only differs
+	 * in case from {@code oldNetwork}.
+	 *
+	 * @return the worlds of the changed gates
+	 */
+	public static HashSet<World> renameNetwork(String oldNetwork, String newNetwork) {
+		HashSet<World> worlds = new HashSet<World>();
+		ArrayList<Portal> portals = new ArrayList<Portal>();
+		for (Portal portal : allPortals) {
+			if (portal.network.equalsIgnoreCase(oldNetwork)) {
+				portal.network = newNetwork;
+				portals.add(portal);
+				worlds.add(portal.world);
+			}
+		}
+
+		String oldKey = oldNetwork.toLowerCase();
+		String newKey = newNetwork.toLowerCase();
+		if (!oldKey.equals(newKey)) {
+			ArrayList<String> names = allPortalsNet.remove(oldKey);
+			if (names != null) allPortalsNet.put(newKey, names);
+			HashMap<String, Portal> lookup = lookupNamesNet.remove(oldKey);
+			if (lookup != null) lookupNamesNet.put(newKey, lookup);
+		}
+
+		for (Portal portal : portals) {
+			try {
+				portal.drawSign();
+			} catch (Exception e) {
+				Stargate.log.log(Level.WARNING, "[Stargate] Failed to redraw the sign of " + portal, e);
+			}
+		}
+		return worlds;
 	}
 
 	public static Portal getByName(String name, String network) {

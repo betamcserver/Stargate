@@ -6,7 +6,7 @@
 
     <groupId>net.TheDgtl</groupId>
     <artifactId>Stargate</artifactId>
-    <version>0.6.20</version>
+    <version>0.6.21</version>
 
     <properties>
         <java.version>25</java.version>

@@ -140,6 +140,9 @@ public class Stargate extends JavaPlugin {
 		// Dependency Loading
 		pm.registerEvent(Event.Type.PLUGIN_ENABLE, serverListener, Priority.Monitor, this);
 		pm.registerEvent(Event.Type.PLUGIN_DISABLE, serverListener, Priority.Monitor, this);
+
+		// Migrate gate owners and personal networks when a player's name changes
+		pm.registerEvents(new ProfileMigrationListener(this), this);
 		
 		getServer().getScheduler().scheduleSyncRepeatingTask(this, new SGThread(), 0L, 100L);
 	}
